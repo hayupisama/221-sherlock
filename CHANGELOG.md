@@ -4,19 +4,24 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- `skill/scripts/cvss31.py`: deterministic CVSS 3.1 base score calculator, standard library only. It accepts only complete base vectors and refuses anything else.
+- `tests/test_cvss31.py`: tests with FIRST reference vectors, invalid-vector cases and command-line behavior.
+
 ### Changed
 
-- Review method now starts with a business domain model before any vulnerability search.
+- Review method starts with a business domain model before any vulnerability search.
 - Mapping covers asynchronous flows: queues, events, scheduled jobs, webhooks, retries and dead-letter queues.
 - Each candidate finding goes through a written validation: expected rule, implementation, compensating controls, reachability, business impact, demonstrated or hypothetical.
 - Business impact is rated next to the CVSS score.
+- Assisted mode continues on established facts, groups questions by business domain, and suspends only the checks that depend on an unknown rule.
+- The work cache lives next to the analysed repository, under a stable repository id. If that location is not allowed, the agent asks, and never writes into the sources.
 - Cache invalidation also tracks the dependencies of each file, not only its own hash.
 - HTML report escapes all repository content and loads no external resource.
 - Scope is the list of paths declared at the start. Without a declared scope, the agent asks for it.
-- CVSS score is marked "not computed" when no local calculation is possible, instead of being computed by hand.
+- CVSS score is computed by the calculator, and marked "not computed" when it cannot run. It is never computed by hand.
 - Optional multi-agent delegation is described, with consolidation by the main agent.
-- Assisted mode continues on established facts, groups questions by business domain, and suspends only the checks that depend on an unknown rule.
-- The work cache lives next to the analysed repository, under a stable repository id. If that location is not allowed, the agent asks, and never writes into the sources.
 
 ## [0.1.0] - 2026-12-31
 

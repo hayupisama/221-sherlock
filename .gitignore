@@ -13,3 +13,7 @@ report-review-*.html
 Thumbs.db
 .idea/
 .vscode/
+
+# Python bytecode
+__pycache__/
+*.pyc
