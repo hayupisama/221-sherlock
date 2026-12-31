@@ -62,20 +62,40 @@ If the user does not specify a mode, use **assisted** mode.
    - CORS, HTTP headers, configuration.
    - Dependencies: read lock files only; no network calls.
    - CI/CD: injection in workflows, exposed secrets, execution of code from forks.
-5. **Deep code tracing.** For each hypothesis, follow the code from its entry point to the sensitive operation. Read every function on the path.
+- **Business rule checklist** (part of step 4). For each entity and each transition of the domain model, answer each question in writing, with the code location. Answer from the code only.
+  - Transitions: is each transition checked against the current state where it is applied, not only at the entry point? Can a transition be reached from a state where it is not allowed, through another path? Are terminal states final in every component?
+  - Conditions: is each condition of a transition (a mandatory actor has acted, required data is present, a value is valid) checked by the component that applies the transition, or only by its caller?
+  - Ownership and delegation: who can act on each object? Is ownership checked on every path that reaches the object, including events and jobs?
+  - Context: does the same action follow the same permission rules when it comes from another entry point (API, event, job, administration tool)?
+  - Repetition: if the same request, event or retry arrives twice, does the second run change the state again or produce a second side effect? Is there a deduplication key?
+  - Concurrency: can two operations on the same object interleave between a check and an update? Is the update atomic with the check?
+  - Order: can an operation run before the operation that normally precedes it? Is the order enforced in code, or assumed by the caller?
+  - Consistency: where one rule exists in two components, is it identical in both? Does the returned or displayed state come from the persisted state?
+  - Asynchronous flows: does a consumer check the state before applying an event? What happens to an event that arrives late, out of order, or after a cancellation? Can a retry or dead-letter replay repeat a side effect?
+  - Side effects: is a notification, external call or event sent before the state change is committed? Can it be sent twice?
+
+5. **Operation tracing.** For each business operation of the domain model (for example: create, add a participant, send, sign, cancel, close), trace the whole path from its entry point to its end: every service call, every event published or consumed, every job, every database write, every external call. Record each hop and the guard it applies (authentication, authorization, state check, validation). Analyse the operation end to end, not endpoint by endpoint. For each hop, read the function that performs it.
+
 6. **Cross-component consistency.** Compare the same rule across the gateway, services, event consumers, frontend and storage.
+
 7. **Finding validation.** For each candidate, answer in writing:
-   - a. Expected rule: what the domain model says must hold.
+   - a. Expected rule: what the domain model says must hold, with its reference (invariant, transition or permission).
    - b. Implementation: where the rule is enforced, or where it should be.
-   - c. Participants: the components involved.
+   - c. Participants: the components involved, in the order of the operation trace.
    - d. Compensating controls: is another check already preventing the problem? Verify that it applies on this path.
    - e. Reachability: is the problematic code path reachable from its entry point in normal operation? State the path.
    - f. Business impact: what exactly is affected.
    - g. Demonstrated or hypothetical: separate what the code shows from what you assume.
 
-   Drop the candidate if item d blocks it. Mark it "to be confirmed" if item e or g depends on an unanswered point.
+   Then assign one class:
+   - **Vulnerability**: a violated security or business rule, reachable in normal operation, with a real impact.
+   - **Anomaly**: code that departs from the intended model without a reachable security or business impact. Report it separately, never as a vulnerability.
+   - **Hypothesis**: a candidate whose rule, reachability or impact depends on an unanswered point. It stays in the open questions.
+
+   Drop the candidate if item d blocks it, or if no rule is violated.
    Do not declare a flaw only because a check is absent from one class. Do not drop a flaw only because a check exists elsewhere without verifying that it applies.
-8. **Reporting.** Produce the technical and business findings, their certainty level, the recommendations, and the open questions.
+
+8. **Reporting.** Produce the vulnerabilities, the anomalies and the hypotheses, each with its certainty level, the recommendations, and the open questions.
 
 ## Work cache
 
@@ -117,11 +137,14 @@ Give a business impact assessment next to the CVSS score. CVSS does not measure 
 
 A standalone HTML file named `report-review-<repo>-<date>.html`, with no special characters. Contents:
 
-- **Header**: scope (the declared paths), mode used, date, analysed commit, list of open questions.
-- **Domain model summary**: entities, actors, states and invariants, in short form.
-- **Summary**: number of findings by severity and by certainty level.
-- **One card per finding**:
-  - title;
+- **Header**: scope (the declared paths), mode used, date, analysed commit, list of open questions, and whether the persistent cache was used.
+- **Domain model summary**: entities, actors, states, transitions and invariants, in short form.
+- **Operations traced**: one line per business operation, with its entry point and the components it crosses.
+- **Summary**: number of vulnerabilities by severity and certainty level, number of anomalies, number of hypotheses.
+- **One card per vulnerability**:
+  - title, and a stable identifier;
+  - business rule violated: the reference in the domain model;
+  - operation traced and components involved, in order;
   - CVSS 3.1 score, full vector, "inferred" note;
   - business impact, by dimension;
   - certainty level;
@@ -129,6 +152,8 @@ A standalone HTML file named `report-review-<repo>-<date>.html`, with no special
   - validation: the answers to items a to g, in short form;
   - impact;
   - recommended fix: the principle, and a safe pattern if useful.
+- **Anomalies**: a list with location and a one-line description. No CVSS score.
+- **Hypotheses and open questions**: each with the unanswered point it depends on. No CVSS score.
 - **Not covered**: what could not be read or understood.
 
 Safety of the report:
