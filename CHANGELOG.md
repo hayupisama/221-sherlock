@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here.
 
+## [0.2.1] - 2026-12-31
+
+### Fixed
+
+- Generated frontmatter was invalid YAML (unquoted colon in the description). The description is now a quoted string.
+- Technical flaws had no rule to cite and could be dropped. A security baseline (`SEC-1` to `SEC-8`) is now part of the method.
+- A scope with several repositories had no defined output folder, id or header. A review id covers them.
+- Script commands and the home folder are described for systems without `python3` or `~`.
+- The report template headings follow the report language.
+
 ## [0.2.0] - 2026-12-31
 
 Rework after an independent review of 0.1.0.

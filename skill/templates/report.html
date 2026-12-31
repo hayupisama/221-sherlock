@@ -4,6 +4,7 @@
   Replace every {{placeholder}}. Repeat the blocks marked "repeat".
   Escape every value that comes from the analysed scope (&, <, >, ", ').
   Add no script and no external resource. Keep the section order.
+  Translate headings and labels into the report language.
 -->
 <html lang="{{language code}}">
 <head>
@@ -35,8 +36,7 @@
   <tr><th>Scope</th><td>{{declared paths}}</td></tr>
   <tr><th>Mode</th><td>{{assisted or autonomous}}</td></tr>
   <tr><th>Date</th><td>{{YYYY-MM-DD}}</td></tr>
-  <tr><th>Commit</th><td>{{commit or "unknown"}}</td></tr>
-  <tr><th>Repository id</th><td>{{repo-id}}</td></tr>
+  <tr><th>Repositories</th><td>{{one line per repository: name, repository id, commit or "unknown"}}</td></tr>
   <tr><th>Documentation in scope</th><td>{{yes or no}}</td></tr>
   <tr><th>Persistent cache</th><td>{{used, not used and why}}</td></tr>
   <tr><th>Scripts</th><td>{{available, or which one could not run}}</td></tr>

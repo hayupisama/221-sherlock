@@ -56,11 +56,13 @@ Claude Code, from the repository to review:
 
 > Run sherlock-hunter in assisted mode. Scope: this repository.
 
+The scope can list several repositories, for example a gateway and its services. The agent then asks for a review name and traces operations across them.
+
 Other agents:
 
 > Read ~/.sherlock-hunter/dist/AGENTS.md and follow it. Review this repository in assisted mode. Scope: this repository.
 
-The agent writes in `sherlock-hunter-output/<repo-id>/`, next to the repository and not inside it:
+The agent writes in `sherlock-hunter-output/<review-id>/`, next to the repository and not inside it:
 
 - `report-review-<repo>-<date>.html`: the report, the only file meant for you;
 - `cache/`: the agent's working files.
@@ -72,7 +74,7 @@ Run the check on a repository you own that is not in production, or on a public 
 - [ ] The agent states the mode and the scope.
 - [ ] In assisted mode, it stops once after the domain model, with grouped questions.
 - [ ] Nothing is created or changed inside the analysed repository (`git status` is clean).
-- [ ] The report is in `sherlock-hunter-output/<repo-id>/`, with the nine sections of the template.
+- [ ] The report is in `sherlock-hunter-output/<review-id>/`, with the nine sections of the template.
 - [ ] Each vulnerability names the rule it violates, and lists its components in order.
 - [ ] Each vulnerability has a CVSS vector with a justification per metric, or the score "not computed".
 - [ ] Anomalies and hypotheses are in their own sections, without a score.

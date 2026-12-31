@@ -6,7 +6,8 @@ set -eu
 cd "$(dirname "$0")/.."
 
 SRC=instructions/sherlock-hunter.md
-DESC='Read-only defensive code review focused on business-logic flaws: domain model, operation tracing, rule matrix, HTML report with CVSS 3.1. Use when the user asks for a sherlock-hunter review or a read-only security or business-logic review of a repository. No testing, no attacks.'
+# Keep the description free of double quotes: it is written as a quoted YAML string.
+DESC='Read-only defensive code review focused on business-logic flaws, with a domain model, operation tracing, a rule matrix and an HTML report with CVSS 3.1. Use when the user asks for a sherlock-hunter review or a read-only security or business-logic review of a repository. No testing, no attacks.'
 
 mkdir -p dist skill
 
@@ -14,7 +15,7 @@ mkdir -p dist skill
 {
   printf '%s\n' '---'
   printf '%s\n' 'name: sherlock-hunter'
-  printf '%s\n' "description: $DESC"
+  printf '%s\n' "description: \"$DESC\""
   printf '%s\n' '---'
   printf '\n'
   cat "$SRC"
@@ -29,7 +30,7 @@ cp "$SRC" dist/copilot-instructions.md
 # Cursor rule: frontmatter, then the shared body.
 {
   printf '%s\n' '---'
-  printf '%s\n' "description: $DESC"
+  printf '%s\n' "description: \"$DESC\""
   printf '%s\n' 'alwaysApply: false'
   printf '%s\n' '---'
   printf '\n'
