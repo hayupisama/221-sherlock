@@ -3,7 +3,7 @@
 
 ## Purpose
 
-Review the code of our services, gateway and endpoints to find security flaws and business-rule defects. Produce an HTML report and a private work cache. This is a code review: nothing is run or sent to any system.
+Review the code of the target repository's services, gateway and endpoints to find security flaws and business-rule defects. Produce an HTML report and a private work cache. This is a code review: nothing is run or sent to any system.
 
 ## Absolute rules
 

@@ -3,11 +3,12 @@ name: sherlock-hunter
 description: Read-only defensive code review of services, gateways, endpoints and business rules. Produces an HTML report with CVSS 3.1 scores and a markdown cache. No testing, no attacks.
 ---
 
+
 # Defensive code review (read-only)
 
 ## Purpose
 
-Review the code of our services, gateway and endpoints to find security flaws and business-rule defects. Produce an HTML report and a private work cache. This is a code review: nothing is run or sent to any system.
+Review the code of the target repository's services, gateway and endpoints to find security flaws and business-rule defects. Produce an HTML report and a private work cache. This is a code review: nothing is run or sent to any system.
 
 ## Absolute rules
 

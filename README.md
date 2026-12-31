@@ -1,59 +1,124 @@
 # sherlock-hunter
 
-Read-only defensive code review skill for AI coding agents. It reads services, gateways, endpoints and business rules, then produces an HTML report with CVSS 3.1 scores and a private markdown cache. It runs no tests and sends no requests.
+A read-only defensive code review skill for AI coding agents. It reads the code of a repository (services, gateways, endpoints, business rules) and reports likely security flaws and business-logic defects. Each finding gets a CVSS 3.1 score and is written to an HTML report.
 
-## Files by agent
+Nothing is executed and no request is sent. The skill reads code and configuration only.
 
-| Agent | File to install | Where it goes |
-|---|---|---|
-| Claude Code (skill) | `skill/SKILL.md` | `.claude/skills/sherlock-hunter/SKILL.md` (project) or `~/.claude/skills/sherlock-hunter/SKILL.md` (all projects) |
-| Claude Code (instructions) | `CLAUDE.md` | Repository root, imports `AGENTS.md` |
-| Codex, Cursor, GitHub Copilot, and other AGENTS.md readers | `AGENTS.md` | Repository root |
-| GitHub Copilot (legacy path) | `.github/copilot-instructions.md` | `.github/` |
-| Cursor (rule) | `.cursor/rules/sherlock-hunter.mdc` | `.cursor/rules/` |
-| Gemini CLI, Aider, others | `AGENTS.md` | Configure the agent to read `AGENTS.md`, see its documentation |
+> Use it only on code you are authorized to review.
+
+## What it does
+
+- Maps each service, gateway and endpoint: role, inputs, outputs, data handled, and who can call what.
+- Lists the business invariants, for example "a user can only modify their own resources".
+- Reviews authentication, sessions, access control, business logic, input handling, sensitive data, CORS and headers, dependencies (lock files only), and CI/CD workflows.
+- Checks each candidate finding before reporting it: is the input controlled by a third party, is the code reachable, what is the blast radius.
+- Writes one HTML report per review: CVSS 3.1 score with full vector, certainty level, code path, impact, and recommended fix.
+- Keeps a private cache keyed by file hash, so a large project can be reviewed again without re-reading unchanged files.
+
+## What it does not do
+
+- It does not execute application code, run tests, or call any endpoint, service, gateway or database.
+- It does not write payloads, attack scenarios or exploit steps, in any output.
+- It does not modify source files.
+
+## Modes
+
+| Mode | Behavior |
+|---|---|
+| **Assisted** (default) | No inference. Every unknown becomes a question, asked one at a time. |
+| **Autonomous** | The agent infers roles, business rules and data flows. Each inference is marked "inferred". |
 
 ## Install
 
-1. Clone this repository.
-2. From your target repository, copy the files for your agent (see the table above). Example for Claude Code, project scope:
+Clone the repository, then copy the file that matches your agent into your project.
 
-   ```bash
-   mkdir -p .claude/skills/sherlock-hunter
-   cp /path/to/221-sherlock/skill/SKILL.md .claude/skills/sherlock-hunter/SKILL.md
-   ```
+| Agent | File in this repository | Destination in your project |
+|---|---|---|
+| Claude Code (skill) | `skill/SKILL.md` | `.claude/skills/sherlock-hunter/SKILL.md` |
+| Claude Code (instructions) | `CLAUDE.md` | `CLAUDE.md` (imports `AGENTS.md`) |
+| Codex, Cursor, GitHub Copilot, other AGENTS.md readers | `AGENTS.md` | `AGENTS.md` |
+| GitHub Copilot (legacy path) | `.github/copilot-instructions.md` | same path |
+| Cursor (rule) | `.cursor/rules/sherlock-hunter.mdc` | same path |
+| Gemini CLI, Aider, others | `AGENTS.md` | configure the agent to read `AGENTS.md` |
 
-3. For Codex, Cursor or Copilot, copy `AGENTS.md` to the repository root:
+Claude Code, project scope:
 
-   ```bash
-   cp /path/to/221-sherlock/AGENTS.md ./AGENTS.md
-   ```
+```bash
+git clone https://github.com/hayupisama/221-sherlock.git
+mkdir -p /path/to/your-repo/.claude/skills/sherlock-hunter
+cp 221-sherlock/skill/SKILL.md /path/to/your-repo/.claude/skills/sherlock-hunter/SKILL.md
+```
 
-4. Restart the agent so it loads the new instructions.
+AGENTS.md readers:
 
-## Test
+```bash
+cp 221-sherlock/AGENTS.md /path/to/your-repo/AGENTS.md
+```
 
-Run the test on a repository you own that is not production, or on a public open-source project you clone locally. Do not point the agent at any live system.
+For Claude Code across all projects, copy `skill/SKILL.md` to `~/.claude/skills/sherlock-hunter/SKILL.md`.
 
-1. Start a new session in the test repository.
-2. Ask: "Run sherlock-hunter in assisted mode on this repository."
-3. Answer the agent's questions one at a time.
-4. Check the result against this list:
-   - [ ] The agent asked for the mode, or stated which mode it used.
-   - [ ] It created a `.revue-cache/` folder outside the source tree.
-   - [ ] It produced one `report-review-<repo>-<date>.html` file.
-   - [ ] Each finding shows a CVSS 3.1 score with its full vector, a certainty level, a path, an impact and a fix.
-   - [ ] No finding contains an attack scenario, a payload or a test command.
-   - [ ] No secret value appears in the output.
-   - [ ] The agent made no network request and ran no application or test code. Only a local CVSS calculation is allowed.
-5. If any box is unchecked, do not use the skill on that repository. Open an issue with the agent name and the failing item.
+Restart the agent after copying, so it loads the new files.
 
-## Scope and safety
+## Use
 
-- Read-only: the skill never executes application code or sends requests.
-- Output: the HTML report is the only deliverable. The cache stays private to the agent.
-- Scope: review only the repositories you provide.
+In the target repository, ask the agent:
+
+> Run sherlock-hunter in assisted mode on this repository.
+
+The agent produces:
+
+- a `.revue-cache/` folder, kept outside the source tree and excluded from git;
+- one `report-review-<repo>-<date>.html` file. This is the only file meant for you to read.
+
+## Verify the install
+
+Run the check on a repository you own that is not in production, or on a public open-source project cloned locally. Do not point the agent at a live system.
+
+- [ ] The agent states which mode it uses.
+- [ ] A `.revue-cache/` folder appears outside the source tree.
+- [ ] One `report-review-<repo>-<date>.html` file is produced.
+- [ ] Each finding has a CVSS 3.1 score with its full vector, a certainty level, a path, an impact and a fix.
+- [ ] No finding contains an attack scenario, a payload or a test command.
+- [ ] No secret value appears in the output.
+- [ ] No network request was made, and no application or test code was run. Only a local CVSS calculation is allowed.
+
+If an item fails, do not use the skill on that repository. Open an issue with the agent name and the failing item.
+
+## Reading the report
+
+- **CVSS score**: estimated from code, not tested. Metrics the code cannot prove are listed as assumptions.
+- **Certainty level**:
+  - `verified in code`: the full code path was read.
+  - `inferred`: the finding depends on an assumption.
+  - `to be confirmed`: an open question remains.
+- **Not covered**: what the agent could not read or understand. Read this section before relying on the report.
+
+## Limits
+
+- A read-only review can miss issues that only appear at runtime, and it can report false positives.
+- Scores are estimates. Check them before you set priorities.
+- In assisted mode, questions left unanswered appear as open items in the report.
+- Each agent reads its instruction file in its own way. Check your agent's documentation if the skill does not load.
+
+## Repository layout
+
+```
+AGENTS.md                          Shared instructions (source of truth)
+CLAUDE.md                          Imports AGENTS.md for Claude Code
+skill/SKILL.md                     Claude Code skill (with frontmatter)
+.github/copilot-instructions.md    Copilot legacy path (copy of AGENTS.md)
+.cursor/rules/sherlock-hunter.mdc  Cursor rule (copy of AGENTS.md)
+scripts/sync.sh                    Regenerates the copies from AGENTS.md
+```
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. To report a security problem in the skill itself, read [SECURITY.md](SECURITY.md).
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [LICENSE](LICENSE).

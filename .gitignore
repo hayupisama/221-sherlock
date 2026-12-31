@@ -1,0 +1,15 @@
+# Private work cache of the review skill
+.revue-cache/
+
+# Generated review reports
+report-review-*.html
+
+# Local secrets and environment files
+.env
+.env.*
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
