@@ -28,9 +28,14 @@ If the user does not specify a mode, use **assisted** mode.
 - Mark every inference as "inferred" in the cache and in the report.
 
 ### Assisted mode
-- Zero inference. Any information missing from the code, the configuration or the docs becomes a question for the user.
-- Ask one question at a time. When a likely answer exists, propose it.
-- Do not move forward on a point until it is answered. Record each answer in the cache with the date and the note "answered by user".
+- Zero inference. Never fill an unknown with an assumption. A missing piece of information limits the scope of a conclusion; it does not stop the investigation.
+- Continue on established facts: read the code, the configuration and the flows that can be understood without user input.
+- Group questions by business domain, for example contract management, signature lifecycle, permissions, notifications. Do not ask one question per file.
+- Keep facts and unknowns strictly apart. No unconfirmed business rule becomes an established invariant.
+- Mark dependent conclusions. If a check needs an unknown business rule, suspend that check only, not the whole analysis.
+- Track pending points. Unconfirmed hypotheses and open questions appear in the report, never as confirmed vulnerabilities.
+- Propose a likely answer when one exists.
+- Record each answer in the cache with the date and the note "answered by user". After an answer, re-evaluate the checks it suspended.
 
 ## Method
 

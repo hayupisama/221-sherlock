@@ -15,6 +15,7 @@ All notable changes to this project are documented here.
 - Scope is the list of paths declared at the start. Without a declared scope, the agent asks for it.
 - CVSS score is marked "not computed" when no local calculation is possible, instead of being computed by hand.
 - Optional multi-agent delegation is described, with consolidation by the main agent.
+- Assisted mode continues on established facts, groups questions by business domain, and suspends only the checks that depend on an unknown rule.
 
 ## [0.1.0] - 2026-12-31
 
