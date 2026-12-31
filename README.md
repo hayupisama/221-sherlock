@@ -86,7 +86,9 @@ If an item fails, do not use the skill on that repository. Open an issue with th
 
 ## Reading the report
 
-- **CVSS score**: estimated from code, not tested. Metrics the code cannot prove are listed as assumptions.
+- **Domain model summary**: the entities, actors, states and invariants the agent reconstructed. Check it first: every finding depends on it.
+- **CVSS score**: estimated from code, not tested. If the agent could not compute it, the report says "not computed". Metrics the code cannot prove are listed as assumptions.
+- **Business impact**: rated per dimension (process integrity, data, financial, legal, continuity, affected entities). Use it alongside CVSS, because CVSS does not measure business severity.
 - **Certainty level**:
   - `verified in code`: the full code path was read.
   - `inferred`: the finding depends on an assumption.
@@ -98,6 +100,7 @@ If an item fails, do not use the skill on that repository. Open an issue with th
 - A read-only review can miss issues that only appear at runtime, and it can report false positives.
 - Scores are estimates. Check them before you set priorities.
 - In assisted mode, questions left unanswered appear as open items in the report.
+- Without the ability to run a local CVSS calculation, the agent reports the vector and marks the score "not computed".
 - Each agent reads its instruction file in its own way. Check your agent's documentation if the skill does not load.
 
 ## Repository layout
