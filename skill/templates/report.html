@@ -30,16 +30,18 @@
 
 <h1>Review report: {{repository name}}</h1>
 <p class="note">Read-only code review. No code was run and no request was sent. Scores are static review scores, not validated at runtime.</p>
+<p><strong>{{Main result}}:</strong> {{two or three sentences}}</p>
 
 <h2>1. Header</h2>
 <table>
-  <tr><th>Scope</th><td>{{declared paths}}</td></tr>
+  <tr><th>Scope</th><td>{{declared paths, relative; no absolute local path}}</td></tr>
   <tr><th>Mode</th><td>{{assisted or autonomous}}</td></tr>
   <tr><th>Date</th><td>{{YYYY-MM-DD}}</td></tr>
   <tr><th>Repositories</th><td>{{one line per repository: name, repository id, commit or "unknown"}}</td></tr>
   <tr><th>Documentation in scope</th><td>{{yes or no}}</td></tr>
   <tr><th>Persistent cache</th><td>{{used, not used and why}}</td></tr>
   <tr><th>Scripts</th><td>{{available, or which one could not run}}</td></tr>
+  <tr><th>Standing assumptions</th><td>{{deployment as configured in scope; framework defaults relied on}}</td></tr>
 </table>
 
 <h2>2. Domain model</h2>
@@ -57,6 +59,7 @@
   <tr><th>Operations traced</th><td>{{n}} of {{total}}</td></tr>
   <tr><th>Matrix cells filled</th><td>{{n}} of {{total}}</td></tr>
   <tr><th>Entry points read</th><td>{{n}} of {{total}}</td></tr>
+  <tr><th>Business operations implemented</th><td>{{n}} of {{specified}}</td></tr>
 </table>
 
 <h2>5. Summary</h2>
@@ -89,14 +92,14 @@
 
 <h2>7. Anomalies</h2>
 <table>
-  <tr><th>Location</th><th>Description</th><th>Control that covers it</th></tr>
-  <!-- repeat --><tr><td>{{file and line}}</td><td>{{one line}}</td><td>{{control, with location}}</td></tr>
+  <tr><th>Id</th><th>Rule</th><th>Location</th><th>Description</th><th>Why it is not a vulnerability</th><th>Recommended fix</th></tr>
+  <!-- repeat --><tr><td>{{SH-id}}</td><td>{{rule id}}</td><td>{{file and line}}</td><td>{{one line}}</td><td>{{no reachable impact, or the control that covers it}}</td><td>{{fix}}</td></tr>
 </table>
 
 <h2>8. Hypotheses and open questions</h2>
 <table>
-  <tr><th>Item</th><th>Depends on</th><th>Proposed answer</th></tr>
-  <!-- repeat --><tr><td>{{hypothesis or question}}</td><td>{{unanswered point}}</td><td>{{proposal, if any}}</td></tr>
+  <tr><th>Id</th><th>Item</th><th>Depends on</th><th>Proposed answer</th></tr>
+  <!-- repeat --><tr><td>{{SH-id, or Q-n for a question}}</td><td>{{hypothesis or question}}</td><td>{{unanswered point}}</td><td>{{proposal, if any}}</td></tr>
 </table>
 
 <h2>9. Not covered</h2>

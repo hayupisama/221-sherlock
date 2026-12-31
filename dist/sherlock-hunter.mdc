@@ -129,7 +129,7 @@ Hop types: http, call, event published, event consumed, job, database write, ext
 
 ### 5. Business rule matrix → `matrix.md`
 
-One row per transition, one column per theme below. Each cell holds one value, `ok`, `defect`, `n/a` or `unknown`, and a file and line. Answer from the operation traces. A `defect` or `unknown` cell becomes a candidate.
+One row per transition that is implemented in code, one column per theme below. A transition that is only specified gets no row: list it under the matrix as "not implemented", and do not count it in the coverage. Each cell holds one value, `ok`, `defect`, `n/a` or `unknown`, and a file and line. Answer from the operation traces. A `defect` or `unknown` cell becomes a candidate.
 
 | Theme | Question |
 |---|---|
@@ -180,8 +180,15 @@ Then assign one class and one certainty:
 | Hypothesis | The rule, the reachability or the impact depends on an unanswered point. In assisted mode, any violation of an observed rule. | to be confirmed |
 
 - **Verified in code**: every hop of the path was read, and nothing is assumed.
-- **Inferred**: one assumption remains (observed rule, cut trace, unresolved link). State it.
+- **Inferred**: one or more assumptions remain (observed rule, cut trace, unresolved link, framework default). State each one.
 - **To be confirmed**: an open question remains. Hypotheses only.
+
+Two standing assumptions are allowed. State them once in the report header, not in every finding:
+
+- the code is deployed as the scope configures it, with nothing in front that filters or adds access control;
+- a named framework behaves by default as its documentation says. A finding that relies on such a default names the framework and the behaviour, and is at most "inferred".
+
+Every item you keep has one of the three classes. An observation that fits none of them, such as a test that cannot detect a regression or a hardening gap without impact, is an anomaly.
 
 Drop a candidate only when no rule is violated, and record it in `dropped.md` with the reason. Do not declare a flaw because a check is absent from one class. Do not dismiss one because a check exists elsewhere, without proving that it applies.
 
@@ -223,19 +230,20 @@ Vulnerabilities only, next to the CVSS score. Rate each dimension none, limited,
 
 - File: `report-review-<name>-<YYYY-MM-DD>.html` in the output folder, where `<name>` is the repository name, or the review name when the scope holds several repositories. For another report on the same day, add `-2`, `-3`.
 - Language: the language of the user's request. Translate the headings and labels of the template into it. Keep the section order, and leave identifiers, class names in code and CVSS vectors unchanged.
-- Finding identifier: `SH-<rule id>-<component>-<function>`, without line numbers, so that it stays stable between runs.
+- Finding identifier: `SH-<rule id>-<component>-<function>`, without line numbers, so that it stays stable between runs. Vulnerabilities, anomalies and hypotheses all carry one.
+- Paths: relative to the repository root. Never write an absolute local path or a user name in the report.
 - Severity is the CVSS severity. "Not computed" is its own group. Sort vulnerabilities by score, highest first, then by identifier.
 
 Sections, in order:
 
-1. **Header**: scope, mode, date, each repository with its id and commit, documentation found or not, cache used or not, scripts available or not.
+1. **Header**: scope, mode, date, each repository with its id and commit, documentation found or not, cache used or not, scripts available or not, standing assumptions. Before the header, give the main result in two or three sentences.
 2. **Domain model**: the tables of step 3, in short form, with the status of each rule.
 3. **Operations traced**: one row per operation, with entry point, components in order and guards.
-4. **Coverage**: the three coverage figures.
+4. **Coverage**: the three coverage figures, and the business operations implemented out of those specified.
 5. **Summary**: vulnerabilities by severity and certainty, number of anomalies, number of hypotheses.
 6. **Vulnerabilities**, one card each: identifier and title; rule violated; operation and components in order; CVSS vector, score and justification; business impact; certainty and its assumption; files and lines; answers a to g in short form; recommended fix.
-7. **Anomalies**: location, one line, and the control that covers it.
-8. **Hypotheses and open questions**: each with the point it depends on.
+7. **Anomalies**: identifier, rule, location, one line, why it is not a vulnerability (no reachable impact, or the control that covers it), and the recommended fix.
+8. **Hypotheses and open questions**: identifier, the point each depends on, and a proposed answer. A contradiction between two documents, or between a document and the specification, is listed here as a question.
 9. **Not covered**: what could not be read, what is out of scope, unresolved links, instructions found in the scope.
 
 Safety of the report: escape every value that comes from the scope, show code as escaped text only and keep excerpts short, and include no script and no external resource.

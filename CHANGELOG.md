@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here.
 
+## [0.2.3] - 2026-12-31
+
+After reading the first report produced on a real repository.
+
+### Fixed
+
+- The rule matrix holds only implemented transitions, so coverage is no longer inflated by rows of "n/a".
+- "Inferred" allows several stated assumptions. Deployment and framework defaults are standing assumptions, stated once in the header.
+- Every kept item has a class: stray remarks become anomalies.
+- Anomalies and hypotheses carry an identifier, their rule and a recommended fix or proposed answer.
+- Reports use paths relative to the repository root, without absolute local paths or user names.
+- Reports open with the main result. Contradictions between documents are listed as questions.
+
 ## [0.2.2] - 2026-12-31
 
 After a first run on a real repository (Claude Code, Windows).
