@@ -6,6 +6,11 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- Business rule checklist: transitions, conditions, ownership, context, repetition, concurrency, order, consistency, asynchronous flows, side effects.
+- Operation tracing: each business operation is followed end to end.
+- Finding classes: vulnerability, anomaly, hypothesis. Anomalies and hypotheses are reported apart, without a CVSS score.
+- Report cards name the business rule violated and the components involved, in order.
+
 - `skill/scripts/cvss31.py`: deterministic CVSS 3.1 base score calculator, standard library only. It accepts only complete base vectors and refuses anything else.
 - `tests/test_cvss31.py`: tests with FIRST reference vectors, invalid-vector cases and command-line behavior.
 

@@ -13,7 +13,8 @@ Nothing is executed on the analysed code and no request is sent. The skill reads
 - Reviews authentication, sessions, access control, business logic, input handling, sensitive data, CORS and headers, dependencies (lock files only), and CI/CD workflows.
 - Validates each candidate in writing before reporting it: expected rule, implementation, compensating controls, reachability, business impact, and what is demonstrated versus assumed.
 - Scores each finding with a deterministic CVSS 3.1 calculator (`skill/scripts/cvss31.py`, standard library only).
-- Writes one HTML report per review. Every value from the repository is escaped.
+- Traces each business operation end to end across services, events and jobs.
+- Writes one HTML report per review. Vulnerabilities name the business rule they violate; anomalies and hypotheses are listed apart, without a CVSS score. Every value from the repository is escaped.
 - Keeps a private cache next to the analysed repository, keyed by file hashes and their dependencies, so a large project can be reviewed again without re-reading unchanged files.
 
 ## What it does not do
@@ -80,8 +81,10 @@ Run the check on a repository you own that is not in production, or on a public 
 - [ ] The agent states which mode it uses.
 - [ ] A `.revue-cache/<repo-id>/` folder appears next to the repository, and nothing is added inside it.
 - [ ] One `report-review-<repo>-<date>.html` file is produced.
-- [ ] Each finding has a CVSS 3.1 score with its full vector, or "not computed" if the calculator could not run.
-- [ ] Each finding has a business impact rating, a certainty level, a path, an impact and a fix.
+- [ ] Each vulnerability names the business rule it violates, and lists its components in order.
+- [ ] Each vulnerability has a CVSS 3.1 score with its full vector, or "not computed" if the calculator could not run.
+- [ ] Each vulnerability has a business impact rating, a certainty level, a path, an impact and a fix.
+- [ ] Anomalies and hypotheses appear in their own sections, without a CVSS score.
 - [ ] No finding contains an attack scenario, a payload or a test command.
 - [ ] No secret value appears in the output.
 - [ ] No network request was made, and no application or test code was run. The only program run is the CVSS calculator.
