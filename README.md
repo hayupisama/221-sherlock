@@ -67,7 +67,7 @@ In the target repository, ask the agent:
 
 The agent produces:
 
-- a `.revue-cache/` folder, kept outside the source tree and excluded from git;
+- a private `.revue-cache/<repo-id>/` folder, created next to the repository and not inside it;
 - one `report-review-<repo>-<date>.html` file. This is the only file meant for you to read.
 
 ## Verify the install
@@ -75,7 +75,7 @@ The agent produces:
 Run the check on a repository you own that is not in production, or on a public open-source project cloned locally. Do not point the agent at a live system.
 
 - [ ] The agent states which mode it uses.
-- [ ] A `.revue-cache/` folder appears outside the source tree.
+- [ ] A `.revue-cache/<repo-id>/` folder appears next to the repository, and nothing is added inside it.
 - [ ] One `report-review-<repo>-<date>.html` file is produced.
 - [ ] Each finding has a CVSS 3.1 score with its full vector, a certainty level, a path, an impact and a fix.
 - [ ] No finding contains an attack scenario, a payload or a test command.

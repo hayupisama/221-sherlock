@@ -79,7 +79,9 @@ If the user does not specify a mode, use **assisted** mode.
 
 ## Work cache
 
-- Location: a `.revue-cache/` folder outside the sources, excluded from git.
+- Location: `.revue-cache/<repo-id>/` in the parent folder of the repository root. That is outside the analysed repository: nothing is written inside it.
+- Repository id: the repository name, followed by the first 12 characters of the SHA-256 hash of its normalised remote URL (without credentials). This keeps two repositories with the same name apart. If the repository has no remote, ask the user for an identifier before writing anything.
+- Fallback: if writing outside the repository is not allowed, ask the user for permission. If the user declines, continue without a persistent cache and state it in the report header. Never fall back silently to a cache inside the sources.
 - One `index.md` per repository, then one file per class or module, named after its path.
 - Each file holds: role, inputs, outputs, business rules concerned, checks performed, linked findings, the analysis date, and the SHA-256 hash of the source file and of each dependency the analysis relies on (imported modules, configuration, business-rule documents).
 - Before reusing an analysis, compare all the recorded hashes. If one differs, re-analyse the file and every file that depends on it. If all match, reuse the analysis.

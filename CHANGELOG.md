@@ -16,6 +16,7 @@ All notable changes to this project are documented here.
 - CVSS score is marked "not computed" when no local calculation is possible, instead of being computed by hand.
 - Optional multi-agent delegation is described, with consolidation by the main agent.
 - Assisted mode continues on established facts, groups questions by business domain, and suspends only the checks that depend on an unknown rule.
+- The work cache lives next to the analysed repository, under a stable repository id. If that location is not allowed, the agent asks, and never writes into the sources.
 
 ## [0.1.0] - 2026-12-31
 
