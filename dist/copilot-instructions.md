@@ -89,6 +89,8 @@ Each step produces a file in the cache. Without a cache, keep the same structure
 
 Technologies, modules, configuration, and entry points: HTTP routes, message consumers, scheduled jobs, webhooks, administration tools, import and batch paths, migrations. For dependencies, read manifests and lock files and query no registry: any concern about a version is "to be confirmed".
 
+Count the business operations that are implemented in code, and those that are only specified. If none is implemented (a skeleton, or a specification-only repository), say so as soon as reconnaissance ends. The review is then limited to configuration, tooling and the specification: steps 4 and 5 cover only the paths that exist, and the report header and the coverage section state it. In assisted mode, ask the user whether to continue on that basis or to stop.
+
 ### 2. Architecture → `architecture.md`
 
 How components interact: synchronous calls, queues, streams, events, background tasks, webhooks, retry and dead-letter mechanisms, database access, distributed transactions, trust boundaries. Link each producer to its consumers through the topic or queue name, constants, routing keys or configuration. A link you cannot establish is marked "unresolved".

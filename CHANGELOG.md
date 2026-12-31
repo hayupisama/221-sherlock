@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here.
 
+## [0.2.2] - 2026-12-31
+
+After a first run on a real repository (Claude Code, Windows).
+
+### Fixed
+
+- Skeleton or specification-only repositories: the agent now says so after reconnaissance and limits the review.
+- Install commands for Windows PowerShell.
+
 ## [0.2.1] - 2026-12-31
 
 ### Fixed

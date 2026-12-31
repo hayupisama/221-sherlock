@@ -37,6 +37,16 @@ Install the skill **outside** the repositories you review. The agent must never 
 git clone https://github.com/hayupisama/221-sherlock.git ~/.sherlock-hunter
 ```
 
+On Windows PowerShell, `~` is not expanded for `git`. Use `$HOME` instead:
+
+```powershell
+git clone https://github.com/hayupisama/221-sherlock.git "$HOME\.sherlock-hunter"
+New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+Copy-Item -Recurse "$HOME\.sherlock-hunter\skill" "$HOME\.claude\skills\sherlock-hunter"
+```
+
+If Claude Code does not list the skill, it may use another configuration folder than `~/.claude`. You can always point the agent to the file: "Read `<path>/SKILL.md` and follow it".
+
 Then, depending on your agent:
 
 | Agent | Setup |
