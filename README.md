@@ -1,126 +1,116 @@
 # sherlock-hunter
 
-A read-only defensive code review skill for AI coding agents. It reads the code of a repository (services, gateways, endpoints, business rules) and reports likely security flaws and business-logic defects. Each finding gets a CVSS 3.1 score, a business impact rating and a certainty level, and is written to an HTML report.
+A read-only defensive code review skill for AI coding agents, focused on business-logic flaws. The agent first reconstructs what the software must guarantee (entities, actors, states, transitions, invariants), traces each business operation across services, events and jobs, then checks every transition against a rule matrix. It delivers one HTML report.
 
-Nothing is executed on the analysed code and no request is sent. The skill reads code and configuration only. The one program it runs is its own CVSS calculator.
+Nothing from the analysed repository is executed and no request is sent. The only programs the agent runs are the two scripts shipped with the skill.
 
 > Use it only on code you are authorized to review.
 
 ## What it does
 
-- Reconstructs the business domain before looking for flaws: entities, actors, permissions, lifecycle, transitions, invariants, side effects.
-- Maps synchronous and asynchronous flows: routes, queues, events, scheduled jobs, webhooks, retries, dead-letter queues.
-- Reviews authentication, sessions, access control, business logic, input handling, sensitive data, CORS and headers, dependencies (lock files only), and CI/CD workflows.
-- Validates each candidate in writing before reporting it: expected rule, implementation, compensating controls, reachability, business impact, and what is demonstrated versus assumed.
-- Scores each finding with a deterministic CVSS 3.1 calculator (`skill/scripts/cvss31.py`, standard library only).
-- Traces each business operation end to end across services, events and jobs.
-- Writes one HTML report per review. Vulnerabilities name the business rule they violate; anomalies and hypotheses are listed apart, without a CVSS score. Every value from the repository is escaped.
-- Keeps a private cache next to the analysed repository, keyed by file hashes and their dependencies, so a large project can be reviewed again without re-reading unchanged files.
+- Builds a domain model with stable identifiers, and records the source and status of every business rule.
+- Traces each business operation end to end, hop by hop, with the guard applied at each hop.
+- Fills a rule matrix per transition: state guards, ownership and tenant isolation, server-owned fields, numeric rules, repetition, concurrency, order, asynchronous flows, partial failure, time, uniqueness, consistency.
+- Reviews the classic technical areas: authentication, access control, input handling, sensitive data, configuration, dependencies, CI/CD.
+- Validates each candidate in writing, then classifies it as a vulnerability, an anomaly or a hypothesis.
+- Scores vulnerabilities with a deterministic CVSS 3.1 calculator, and rates business impact separately.
+- Keeps a cache outside the analysed repository, so a large review can be resumed.
 
 ## What it does not do
 
-- It does not execute the analysed application, run its tests, or call any endpoint, service, gateway or database.
-- It does not write payloads, attack scenarios or exploit steps, in any output.
-- It does not modify source files.
+- It does not execute the analysed application, its tests or its scripts, and it calls no endpoint, service or database.
+- It does not write payloads, attack scenarios or exploit steps.
+- It does not create, modify or delete any file inside the analysed repository.
 
 ## Modes
 
 | Mode | Behavior |
 |---|---|
-| **Assisted** (default) | No inference. Unknowns are grouped by business domain and asked as questions. The analysis continues on established facts, and only the checks that depend on an unknown rule are suspended. |
-| **Autonomous** | The agent infers roles, business rules and data flows. Each inference is marked "inferred". |
+| **Assisted** (default) | No inference. After the domain model, the agent stops once and asks its questions, grouped by business domain. Rules that only the code suggests stay hypotheses until you confirm them. |
+| **Autonomous** | No stop. The agent infers rules and flows, and marks every inference as an assumption. |
 
 ## Install
 
-Clone the repository, then copy the files for your agent into your project.
-
-| Agent | What to copy | Destination in your project |
-|---|---|---|
-| Claude Code (skill) | the whole `skill/` folder: `SKILL.md` and `scripts/` | `.claude/skills/sherlock-hunter/` |
-| Claude Code (instructions) | `CLAUDE.md` | `CLAUDE.md` (imports `AGENTS.md`) |
-| Codex, Cursor, GitHub Copilot, other AGENTS.md readers | `AGENTS.md` and `skill/scripts/cvss31.py` | `AGENTS.md` at the root; the calculator in `scripts/` |
-| GitHub Copilot (legacy path) | `.github/copilot-instructions.md` | same path |
-| Cursor (rule) | `.cursor/rules/sherlock-hunter.mdc` | same path |
-| Gemini CLI, Aider, others | `AGENTS.md` and `skill/scripts/cvss31.py` | configure the agent to read `AGENTS.md`, see its documentation |
-
-Claude Code, project scope:
+Install the skill **outside** the repositories you review. The agent must never run a script that lives in the analysed code.
 
 ```bash
-git clone https://github.com/hayupisama/221-sherlock.git
-mkdir -p /path/to/your-repo/.claude/skills/sherlock-hunter
-cp -r 221-sherlock/skill/. /path/to/your-repo/.claude/skills/sherlock-hunter/
+git clone https://github.com/hayupisama/221-sherlock.git ~/.sherlock-hunter
 ```
 
-AGENTS.md readers:
+Then, depending on your agent:
 
-```bash
-cp 221-sherlock/AGENTS.md /path/to/your-repo/AGENTS.md
-mkdir -p /path/to/your-repo/scripts
-cp 221-sherlock/skill/scripts/cvss31.py /path/to/your-repo/scripts/cvss31.py
-```
+| Agent | Setup |
+|---|---|
+| Claude Code | `mkdir -p ~/.claude/skills && cp -r ~/.sherlock-hunter/skill ~/.claude/skills/sherlock-hunter` |
+| Any agent that can read files (Codex, Cursor, Copilot, Gemini CLI, Aider, others) | No copy. Ask the agent to read `~/.sherlock-hunter/dist/AGENTS.md` (see "Use"). |
+| Cursor, as a rule (optional) | Copy `dist/sherlock-hunter.mdc` into the `.cursor/rules/` folder of your choice. |
+| GitHub Copilot, as repository instructions (optional) | Append `dist/copilot-instructions.md` to your `.github/copilot-instructions.md`. Do not overwrite an existing file. |
 
-For Claude Code across all projects, copy the `skill/` folder to `~/.claude/skills/sherlock-hunter/`.
+The instructions start with an activation clause: they apply only when you ask for a review, so they do not interfere with other work.
 
-Restart the agent after copying, so it loads the new files.
+The two optional rows place a file in a project. That is your choice as the owner of the project; the scripts still stay in `~/.sherlock-hunter`.
 
 ## Use
 
-In the target repository, ask the agent:
+Claude Code, from the repository to review:
 
-> Run sherlock-hunter in assisted mode on this repository.
+> Run sherlock-hunter in assisted mode. Scope: this repository.
 
-The agent produces:
+Other agents:
 
-- a private `.revue-cache/<repo-id>/` folder, created next to the repository and not inside it;
-- one `report-review-<repo>-<date>.html` file. This is the only file meant for you to read.
+> Read ~/.sherlock-hunter/dist/AGENTS.md and follow it. Review this repository in assisted mode. Scope: this repository.
+
+The agent writes in `sherlock-hunter-output/<repo-id>/`, next to the repository and not inside it:
+
+- `report-review-<repo>-<date>.html`: the report, the only file meant for you;
+- `cache/`: the agent's working files.
 
 ## Verify the install
 
-Run the check on a repository you own that is not in production, or on a public open-source project cloned locally. Do not point the agent at a live system.
+Run the check on a repository you own that is not in production, or on a public open-source project cloned locally.
 
-- [ ] The agent states which mode it uses.
-- [ ] A `.revue-cache/<repo-id>/` folder appears next to the repository, and nothing is added inside it.
-- [ ] One `report-review-<repo>-<date>.html` file is produced.
-- [ ] Each vulnerability names the business rule it violates, and lists its components in order.
-- [ ] Each vulnerability has a CVSS 3.1 score with its full vector, or "not computed" if the calculator could not run.
-- [ ] Each vulnerability has a business impact rating, a certainty level, a path, an impact and a fix.
-- [ ] Anomalies and hypotheses appear in their own sections, without a CVSS score.
-- [ ] No finding contains an attack scenario, a payload or a test command.
-- [ ] No secret value appears in the output.
-- [ ] No network request was made, and no application or test code was run. The only program run is the CVSS calculator.
+- [ ] The agent states the mode and the scope.
+- [ ] In assisted mode, it stops once after the domain model, with grouped questions.
+- [ ] Nothing is created or changed inside the analysed repository (`git status` is clean).
+- [ ] The report is in `sherlock-hunter-output/<repo-id>/`, with the nine sections of the template.
+- [ ] Each vulnerability names the rule it violates, and lists its components in order.
+- [ ] Each vulnerability has a CVSS vector with a justification per metric, or the score "not computed".
+- [ ] Anomalies and hypotheses are in their own sections, without a score.
+- [ ] No attack scenario, payload, test command or secret value appears anywhere.
+- [ ] The agent ran nothing but `cvss31.py` and `fingerprint.py`.
 
-If an item fails, do not use the skill on that repository. Open an issue with the agent name and the failing item.
+If an item fails, do not rely on the report. Open an issue with the agent name and the failing item.
 
 ## Reading the report
 
-- **Domain model summary**: the entities, actors, states and invariants the agent reconstructed. Check it first: every finding depends on it.
-- **CVSS score**: computed by the calculator from the vector, not tested against the running system. Metrics the code cannot prove are listed as assumptions. The calculator checks the vector, not whether the chosen metrics fit the code.
-- **Business impact**: rated per dimension (process integrity, data, financial, legal, continuity, affected entities). Use it alongside CVSS, because CVSS does not measure business severity.
-- **Certainty level**:
-  - `verified in code`: the full code path was read.
-  - `inferred`: the finding depends on an assumption.
-  - `to be confirmed`: an open question remains.
-- **Not covered**: what the agent could not read or understand. Read this section before relying on the report.
+- **Domain model**: check it first. Every finding depends on it. Each rule shows its source and whether it is confirmed or only observed in code.
+- **Coverage**: how much of the operations, the matrix and the entry points was actually reviewed.
+- **Classes**: a *vulnerability* violates a rule on a reachable path, with an impact. An *anomaly* departs from the model without a reachable impact. A *hypothesis* depends on an open question.
+- **Certainty**: `verified in code` (every hop read, nothing assumed), `inferred` (one stated assumption), `to be confirmed` (hypotheses only).
+- **CVSS score**: computed by the calculator from the vector the agent chose. It is a static review score, not validated at runtime.
+- **Business impact**: rated separately, because CVSS does not measure business severity.
 
 ## Limits
 
-- A read-only review can miss issues that only appear at runtime, and it can report false positives.
-- Scores describe the vector chosen by the agent. Check the validation of each finding before you set priorities.
-- In assisted mode, questions left unanswered appear as open items in the report.
-- Without the ability to run the calculator, the agent reports the vector and marks the score "not computed". It never computes a score by hand.
-- Each agent reads its instruction file in its own way. Check your agent's documentation if the skill does not load.
+- A read-only review misses issues that only appear at runtime, and it can report false positives.
+- The skill has not yet been measured against a project with known flaws.
+- Agents differ in how they load instruction files and resolve paths. The setups above for Cursor and Copilot were not tested in those tools.
+- Without the scripts, the score and the hashes are "not computed", and the cache is not reused.
+- The calculator's expected values were recalculated from the FIRST CVSS 3.1 specification. Two vectors were checked on the official FIRST calculator; the others were not.
 
 ## Repository layout
 
 ```
-AGENTS.md                          Shared instructions (source of truth)
-CLAUDE.md                          Imports AGENTS.md for Claude Code
-skill/SKILL.md                     Claude Code skill (with frontmatter)
-skill/scripts/cvss31.py            Deterministic CVSS 3.1 base score calculator
-.github/copilot-instructions.md    Copilot legacy path (copy of AGENTS.md)
-.cursor/rules/sherlock-hunter.mdc  Cursor rule (copy of AGENTS.md)
-scripts/sync.sh                    Regenerates the copies from AGENTS.md
-tests/test_cvss31.py               Tests for the calculator, with FIRST reference vectors
+instructions/sherlock-hunter.md   Source of truth for the instructions
+skill/SKILL.md                    Claude Code skill (generated)
+skill/scripts/cvss31.py           CVSS 3.1 base score calculator
+skill/scripts/fingerprint.py      File hashes, repository id, commit (read-only)
+skill/templates/report.html       Report skeleton
+dist/AGENTS.md                    Generic instruction file (generated)
+dist/copilot-instructions.md      GitHub Copilot variant (generated)
+dist/sherlock-hunter.mdc          Cursor rule (generated)
+scripts/sync.sh                   Regenerates the generated files
+tests/                            Tests for the two scripts
 ```
 
 ## Tests

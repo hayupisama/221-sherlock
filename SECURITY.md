@@ -10,4 +10,4 @@ sherlock-hunter is a set of instructions for AI agents. An instruction that make
 
 ## Supported versions
 
-Only the latest release on the `main` branch receives fixes.
+Only the latest version on the `main` branch receives fixes.

@@ -1,8 +1,9 @@
-# Private work cache of the review skill
-.revue-cache/
+# Output of a review, if someone runs one next to a checkout
+sherlock-hunter-output/
 
-# Generated review reports
-report-review-*.html
+# Python bytecode
+__pycache__/
+*.pyc
 
 # Local secrets and environment files
 .env
@@ -13,7 +14,3 @@ report-review-*.html
 Thumbs.db
 .idea/
 .vscode/
-
-# Python bytecode
-__pycache__/
-*.pyc

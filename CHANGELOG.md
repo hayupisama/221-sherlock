@@ -2,38 +2,46 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-31
+
+Rework after an independent review of 0.1.0.
+
+### Changed (breaking)
+
+- The source of truth moved to `instructions/sherlock-hunter.md`. Generated files are `skill/SKILL.md` and the `dist/` folder. The root `AGENTS.md`, `CLAUDE.md`, `.github/` and `.cursor/` files were removed.
+- The skill is installed outside the analysed repository (`~/.sherlock-hunter`). Scripts are resolved from the skill folder, never from the scope.
+- Output moved to `sherlock-hunter-output/<repo-id>/`, next to the repository: the report at the top, the cache in `cache/`. The `.revue-cache` folder is no longer used.
 
 ### Added
 
-- Business rule checklist: transitions, conditions, ownership, context, repetition, concurrency, order, consistency, asynchronous flows, side effects.
-- Operation tracing: each business operation is followed end to end.
-- Finding classes: vulnerability, anomaly, hypothesis. Anomalies and hypotheses are reported apart, without a CVSS score.
-- Report cards name the business rule violated and the components involved, in order.
+- Activation clause: the instructions apply only during a requested review.
+- `skill/scripts/fingerprint.py`: read-only file hashes, repository id and commit. It never prints the remote URL.
+- `skill/templates/report.html`: report skeleton with nine fixed sections.
+- Business rules have a source and a status (confirmed, observed, unknown).
+- Domain model, operation traces and rule matrix are required artifacts, with fixed tables and stable identifiers.
+- Rule matrix with 14 themes, including tenant isolation, server-owned fields, numeric rules, partial failure, time and uniqueness.
+- Question protocol for assisted mode: one stop after the domain model.
+- Strategy for large repositories: priorities, progress file, clean stop, coverage figures.
+- Rules for choosing CVSS metrics, with one justification per metric.
+- Stable finding identifiers, fixed sort order, ISO dates.
 
-- `skill/scripts/cvss31.py`: deterministic CVSS 3.1 base score calculator, standard library only. It accepts only complete base vectors and refuses anything else.
-- `tests/test_cvss31.py`: tests with FIRST reference vectors, invalid-vector cases and command-line behavior.
+### Fixed
 
-### Changed
-
-- Review method starts with a business domain model before any vulnerability search.
-- Mapping covers asynchronous flows: queues, events, scheduled jobs, webhooks, retries and dead-letter queues.
-- Each candidate finding goes through a written validation: expected rule, implementation, compensating controls, reachability, business impact, demonstrated or hypothetical.
-- Business impact is rated next to the CVSS score.
-- Assisted mode continues on established facts, groups questions by business domain, and suspends only the checks that depend on an unknown rule.
-- The work cache lives next to the analysed repository, under a stable repository id. If that location is not allowed, the agent asks, and never writes into the sources.
-- Cache invalidation also tracks the dependencies of each file, not only its own hash.
-- HTML report escapes all repository content and loads no external resource.
-- Scope is the list of paths declared at the start. Without a declared scope, the agent asks for it.
-- CVSS score is computed by the calculator, and marked "not computed" when it cannot run. It is never computed by hand.
-- Optional multi-agent delegation is described, with consolidation by the main agent.
+- The method no longer requires programs that the rules forbid.
+- Method order: operations are traced before the rules are checked against them.
+- Classes and certainty levels no longer overlap. Repeated, concurrent and out-of-order executions count as reachable.
+- A missing check covered by another component becomes an anomaly instead of being dropped without trace.
+- Untrusted content: comments and documents never prove a control; the cache read back is data; instructions found in the scope are listed.
+- Secrets are never written, even partially, in replies, cache or report.
+- Scope: what the method needs outside the scope is listed, not read.
+- Dependency wording: manifests and lock files are read; no registry is queried.
+- Documentation no longer presents the calculator's expected values as confirmed by FIRST.
 
 ## [0.1.0] - 2026-12-31
 
 ### Added
 
 - Read-only defensive review skill with assisted (default) and autonomous modes.
-- HTML report with a CVSS 3.1 score and full vector, certainty level, code path, impact and fix for each finding.
-- Private markdown cache keyed by source file hash.
+- HTML report with a CVSS 3.1 score, certainty level, code path, impact and fix for each finding.
+- CVSS 3.1 calculator and its tests.
 - Instruction files for Claude Code, AGENTS.md readers, GitHub Copilot and Cursor.
-- `scripts/sync.sh` to regenerate derived files from `AGENTS.md`.

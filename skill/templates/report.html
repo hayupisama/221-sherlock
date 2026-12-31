@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!--
+  sherlock-hunter report skeleton.
+  Replace every {{placeholder}}. Repeat the blocks marked "repeat".
+  Escape every value that comes from the analysed scope (&, <, >, ", ').
+  Add no script and no external resource. Keep the section order.
+-->
+<html lang="{{language code}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review report: {{repository name}} ({{YYYY-MM-DD}})</title>
+<style>
+  body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 2rem auto; max-width: 62rem; padding: 0 1rem; color: #1c1c1c; }
+  h1, h2, h3 { line-height: 1.25; }
+  table { border-collapse: collapse; width: 100%; margin: 0.5rem 0 1rem; }
+  th, td { border: 1px solid #c8c8c8; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+  th { background: #f1f1f1; }
+  code, pre { font-family: ui-monospace, monospace; font-size: 0.9em; }
+  pre { background: #f6f6f6; padding: 0.6rem; overflow-x: auto; }
+  .card { border: 1px solid #c8c8c8; border-left-width: 6px; padding: 0.5rem 1rem; margin: 1rem 0; }
+  .critical { border-left-color: #7a0019; } .high { border-left-color: #c2410c; }
+  .medium { border-left-color: #b58900; } .low { border-left-color: #2f6f4f; }
+  .not-computed { border-left-color: #6b7280; }
+  .note { color: #555; font-size: 0.9em; }
+</style>
+</head>
+<body>
+
+<h1>Review report: {{repository name}}</h1>
+<p class="note">Read-only code review. No code was run and no request was sent. Scores are static review scores, not validated at runtime.</p>
+
+<h2>1. Header</h2>
+<table>
+  <tr><th>Scope</th><td>{{declared paths}}</td></tr>
+  <tr><th>Mode</th><td>{{assisted or autonomous}}</td></tr>
+  <tr><th>Date</th><td>{{YYYY-MM-DD}}</td></tr>
+  <tr><th>Commit</th><td>{{commit or "unknown"}}</td></tr>
+  <tr><th>Repository id</th><td>{{repo-id}}</td></tr>
+  <tr><th>Documentation in scope</th><td>{{yes or no}}</td></tr>
+  <tr><th>Persistent cache</th><td>{{used, not used and why}}</td></tr>
+  <tr><th>Scripts</th><td>{{available, or which one could not run}}</td></tr>
+</table>
+
+<h2>2. Domain model</h2>
+<!-- One table per kind: entities, actors, permissions, states, transitions, invariants. Each row: id, content, source, status. -->
+{{domain model tables}}
+
+<h2>3. Operations traced</h2>
+<table>
+  <tr><th>Id</th><th>Operation</th><th>Entry point</th><th>Components, in order</th><th>Guards</th></tr>
+  <!-- repeat --><tr><td>{{OP-n}}</td><td>{{name}}</td><td>{{entry point}}</td><td>{{components}}</td><td>{{guards}}</td></tr>
+</table>
+
+<h2>4. Coverage</h2>
+<table>
+  <tr><th>Operations traced</th><td>{{n}} of {{total}}</td></tr>
+  <tr><th>Matrix cells filled</th><td>{{n}} of {{total}}</td></tr>
+  <tr><th>Entry points read</th><td>{{n}} of {{total}}</td></tr>
+</table>
+
+<h2>5. Summary</h2>
+<table>
+  <tr><th>Severity</th><th>Verified in code</th><th>Inferred</th></tr>
+  <tr><td>Critical</td><td>{{n}}</td><td>{{n}}</td></tr>
+  <tr><td>High</td><td>{{n}}</td><td>{{n}}</td></tr>
+  <tr><td>Medium</td><td>{{n}}</td><td>{{n}}</td></tr>
+  <tr><td>Low</td><td>{{n}}</td><td>{{n}}</td></tr>
+  <tr><td>Not computed</td><td>{{n}}</td><td>{{n}}</td></tr>
+</table>
+<p>Anomalies: {{n}}. Hypotheses: {{n}}.</p>
+
+<h2>6. Vulnerabilities</h2>
+<!-- repeat: one card per vulnerability, highest score first. class = critical, high, medium, low or not-computed -->
+<section class="card {{severity class}}">
+  <h3>{{SH-id}}: {{title}}</h3>
+  <table>
+    <tr><th>Rule violated</th><td>{{rule id and statement}} ({{status}})</td></tr>
+    <tr><th>Operation and components</th><td>{{OP-n}}: {{components, in order}}</td></tr>
+    <tr><th>CVSS 3.1</th><td>{{score}} {{severity}}, <code>{{vector}}</code><br><span class="note">Static review score, not validated at runtime.</span></td></tr>
+    <tr><th>Metric justification</th><td>{{one line per metric; mark assumptions}}</td></tr>
+    <tr><th>Business impact</th><td>{{one line per dimension}}</td></tr>
+    <tr><th>Certainty</th><td>{{verified in code, or inferred with its assumption}}</td></tr>
+    <tr><th>Location</th><td>{{files and lines; code path from entry point}}</td></tr>
+    <tr><th>Validation</th><td>{{answers a to g, short}}</td></tr>
+    <tr><th>Recommended fix</th><td>{{principle, and a safe pattern if useful}}</td></tr>
+  </table>
+</section>
+
+<h2>7. Anomalies</h2>
+<table>
+  <tr><th>Location</th><th>Description</th><th>Control that covers it</th></tr>
+  <!-- repeat --><tr><td>{{file and line}}</td><td>{{one line}}</td><td>{{control, with location}}</td></tr>
+</table>
+
+<h2>8. Hypotheses and open questions</h2>
+<table>
+  <tr><th>Item</th><th>Depends on</th><th>Proposed answer</th></tr>
+  <!-- repeat --><tr><td>{{hypothesis or question}}</td><td>{{unanswered point}}</td><td>{{proposal, if any}}</td></tr>
+</table>
+
+<h2>9. Not covered</h2>
+<ul>
+  <!-- repeat --><li>{{what could not be read, is out of scope, is unresolved, or an instruction found in the scope (location only)}}</li>
+</ul>
+
+</body>
+</html>
